@@ -1,0 +1,274 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maxwell Newsome</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..500&family=Figtree:wght@400;500;600&display=swap">
+<style>
+:root {
+  --bg: #0e0e0d;
+  --surface: #151513;
+  --surface-hi: #1c1b19;
+  --edge: #2b2925;
+  --cream: #ebe5da;
+  --cream-dim: #9d978c;
+  --gold: #c4a46c;
+  --gold-dim: rgba(196, 164, 108, 0.32);
+  --ghost: #161615;
+  --f-serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --f-body: "Figtree", "Segoe UI", Arial, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--cream); font-family: var(--f-body); font-size: 1rem; line-height: 1.6; overflow-x: hidden; }
+.wrap { max-width: 1120px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+a { color: var(--gold); text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+[hidden] { display: none !important; }
+.hero { position: relative; padding-block: clamp(64px, 12vw, 140px) 24px; display: grid; gap: 26px; }
+.ghost { position: absolute; top: clamp(20px, 5vw, 56px); right: 0; z-index: 0; pointer-events: none; user-select: none; font-family: var(--f-serif); font-weight: 700; font-size: clamp(5rem, 16vw, 12rem); line-height: 0.9; letter-spacing: -0.01em; color: var(--ghost); }
+.hero > div { position: relative; z-index: 1; }
+.kicker { font-size: 0.78rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold); margin: 0 0 22px; }
+h1 { font-family: var(--f-serif); font-weight: 600; font-size: clamp(3.4rem, 10vw, 7rem); line-height: 0.95; letter-spacing: -0.035em; margin: 0; }
+h1 span { display: block; }
+.role { font-family: var(--f-serif); font-style: italic; font-weight: 400; font-size: clamp(1.4rem, 3.2vw, 2.1rem); color: var(--cream-dim); margin: 18px 0 0; letter-spacing: -0.01em; }
+.lede { font-size: 1.08rem; line-height: 1.7; color: var(--cream-dim); margin: 0 0 22px; max-width: 60ch; text-wrap: pretty; }
+.lede b { font-weight: 500; color: var(--cream); }
+.links { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.pill { font: 400 0.9rem var(--f-body); color: var(--cream); background: var(--surface); border: 1px solid transparent; border-radius: 999px; padding: 7px 15px; cursor: pointer; text-decoration: none; display: inline-flex; gap: 8px; align-items: center; }
+.pill:hover { border-color: var(--gold-dim); }
+.pill .addr { user-select: all; }
+#copy-label { color: var(--gold); }
+.board-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 14px; padding-block: 72px 22px; }
+h2 { font-family: var(--f-serif); font-weight: 600; font-size: clamp(1.8rem, 4vw, 2.4rem); letter-spacing: -0.02em; line-height: 1.1; margin: 0; }
+.filters { display: flex; flex-wrap: wrap; gap: 6px; }
+.filters button { font: 400 0.85rem var(--f-body); color: var(--cream-dim); background: transparent; border: 1px solid transparent; border-radius: 999px; padding: 4px 12px; cursor: pointer; }
+.filters button[aria-pressed="true"] { background: var(--surface-hi); color: var(--cream); }
+.filters button:hover:not([aria-pressed="true"]) { color: var(--cream); }
+.board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; padding-bottom: 88px; }
+.tile { position: relative; text-align: left; font: inherit; color: inherit; cursor: pointer; background: var(--surface); border: 1px solid transparent; border-radius: 12px; padding: 24px 24px 20px; display: flex; flex-direction: column; gap: 8px; transition: transform .18s ease, border-color .18s ease, background .18s ease; }
+.tile:hover { transform: translateY(-2px); border-color: var(--edge); background: var(--surface-hi); }
+.tile.wide { grid-column: span 2; }
+.tile .top { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
+.tile .who { font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); }
+.tile .when { font-size: 0.8rem; color: var(--cream-dim); white-space: nowrap; }
+.tile h3 { font-family: var(--f-serif); font-weight: 600; font-size: 1.45rem; line-height: 1.15; letter-spacing: -0.015em; margin: 10px 0 0; text-wrap: balance; }
+.tile.wide h3 { font-size: 1.8rem; }
+.tile p { margin: 0; color: var(--cream-dim); font-size: 0.93rem; line-height: 1.6; max-width: 54ch; }
+.tile .more { margin-top: auto; align-self: flex-end; width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--gold-dim); color: var(--gold); display: grid; place-items: center; font-size: 1rem; line-height: 1; transition: background .18s ease, color .18s ease, transform .18s ease; }
+.tile .more::after { content: "+"; }
+.tile:hover .more { background: var(--gold); color: var(--bg); transform: rotate(45deg); }
+.tile .nums { display: flex; flex-wrap: wrap; gap: 32px; margin-top: 10px; }
+.tile .nums div { display: grid; }
+.tile .nums b { font-family: var(--f-serif); font-weight: 500; font-size: 1.7rem; line-height: 1.1; color: var(--cream); font-variant-numeric: tabular-nums; }
+.tile .nums span { font-size: 0.78rem; color: var(--cream-dim); }
+dialog { width: min(760px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); padding: 0; border: 1px solid var(--edge); border-radius: 16px; background: var(--surface); color: var(--cream); overflow: hidden; }
+dialog::backdrop { background: rgba(0, 0, 0, 0.72); backdrop-filter: blur(3px); }
+.sheet { display: flex; flex-direction: column; max-height: calc(100dvh - 48px); }
+.sheet-head { padding: 28px 28px 6px; display: grid; gap: 6px; position: relative; }
+.sheet-head .who { font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); }
+.sheet-head h3 { font-family: var(--f-serif); font-weight: 600; font-size: clamp(1.7rem, 4vw, 2.3rem); line-height: 1.1; letter-spacing: -0.02em; margin: 0; padding-right: 44px; text-wrap: balance; }
+.sheet-head .when { color: var(--cream-dim); font-size: 0.9rem; }
+.close { position: absolute; top: 16px; right: 16px; width: 36px; height: 36px; border-radius: 50%; border: 0; background: transparent; color: var(--cream-dim); font-size: 1rem; cursor: pointer; line-height: 1; }
+.close:hover { color: var(--cream); background: var(--surface-hi); }
+.sheet-body { padding: 14px 28px 8px; overflow-y: auto; display: grid; gap: 14px; }
+.sheet-body p { margin: 0; max-width: 64ch; color: var(--cream-dim); line-height: 1.7; }
+.sheet-body h4 { margin: 10px 0 -8px; font-family: var(--f-serif); font-weight: 600; font-size: 1.15rem; color: var(--cream); }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.stats div { background: var(--surface-hi); border-radius: 10px; padding: 12px 14px; }
+.stats b { display: block; font-family: var(--f-serif); font-weight: 500; font-size: 1.6rem; line-height: 1.05; color: var(--gold); font-variant-numeric: tabular-nums; }
+.stats span { font-size: 0.84rem; color: var(--cream-dim); }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 4px 0 0; list-style: none; }
+.tags li { font-size: 0.78rem; color: var(--cream-dim); background: var(--surface-hi); border-radius: 999px; padding: 3px 11px; }
+.sheet-foot { display: flex; justify-content: space-between; gap: 10px; padding: 14px 26px 20px; }
+.sheet-foot button { font: 400 0.85rem var(--f-body); color: var(--cream-dim); background: var(--surface-hi); border: 1px solid transparent; border-radius: 999px; padding: 7px 14px; cursor: pointer; max-width: 48%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sheet-foot button:hover { color: var(--cream); border-color: var(--edge); }
+footer { padding-block: 0 56px; color: var(--cream-dim); font-size: 0.86rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+@media (max-width: 860px) { .board { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .board { grid-template-columns: minmax(0, 1fr); } .tile.wide { grid-column: auto; } .ghost { display: none; } }
+@media (prefers-reduced-motion: reduce) { .tile, .tile .more { transition: none; } .tile:hover, .tile:hover .more { transform: none; } }
+</style>
+</head><body>
+<div class="wrap">
+  <header class="hero">
+    <span class="ghost" aria-hidden="true">Firmware</span>
+    <div>
+      <p class="kicker">Computer Engineering · UBC '28</p>
+      <h1><span>Maxwell</span><span>Newsome.</span></h1>
+      <p class="role">Firmware &amp; embedded systems engineer.</p>
+    </div>
+    <div>
+      <p class="lede">I like building firmware <b>from the ground up</b>. Drivers written against the registers, schedulers, control logic for real machines. I care about <b>latency</b>, I don't like dropped frames, and I'd rather measure a number on hardware than guess it.</p>
+      <div class="links">
+        <button class="pill" id="copy-email" type="button"><span class="addr" id="email">maxnew@student.ubc.ca</span><span id="copy-label">Copy</span></button>
+        <a class="pill" href="https://www.linkedin.com/in/maxwell-newsome/">LinkedIn</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="board-head">
+      <h2 id="work-title">Projects</h2>
+      <div class="filters" role="group" aria-label="Filter projects">
+        <button type="button" data-f="all" aria-pressed="true">All</button>
+        <button type="button" data-f="drivers">Drivers & bare metal</button>
+        <button type="button" data-f="rtos">RTOS & concurrency</button>
+        <button type="button" data-f="hardware">Hardware</button>
+        <button type="button" data-f="work">Work & teams</button>
+      </div>
+    </div>
+    <div class="board" id="board" aria-labelledby="work-title"></div>
+  </main>
+  <footer>
+    <span>C, C++, C#, Python, SystemVerilog, Assembly</span>
+    <span>CAN FD, CAN, I2C, SPI, UART, BLE, TCP</span>
+  </footer>
+</div>
+<dialog id="sheet" aria-labelledby="sheet-title">
+  <div class="sheet">
+    <div class="sheet-head">
+      <span class="who" id="sheet-who"></span>
+      <h3 id="sheet-title"></h3>
+      <span class="when" id="sheet-when"></span>
+      <button class="close" id="sheet-close" type="button" aria-label="Close">✕</button>
+    </div>
+    <div class="sheet-body" id="sheet-body"></div>
+    <div class="sheet-foot">
+      <button type="button" id="sheet-prev"></button>
+      <button type="button" id="sheet-next"></button>
+    </div>
+  </div>
+</dialog>
+<script>
+var P = [
+  { id:'can-fd', wide:true, f:['drivers'], who:'Personal', when:'Oct 2026',
+    title:'CAN FD Driver',
+    blurb:'Register-level CAN FD driver for the STM32G474, written without ST\'s HAL and benchmarked against it on hardware.',
+    nums:[['4.3x','faster 64-byte send'],['6/6','frames kept in a burst'],['0','data errors']],
+    stats:[['4.3x','faster 64-byte send (1,326 to 307 cycles)'],['2.5x','faster 64-byte receive'],['6 / 6','frames kept in a burst; polling drivers keep 3'],['4x','faster from interrupt to data in memory than HAL']],
+    body:[
+      ['Overview','I wanted to know exactly what happens between calling send and a frame showing up on the bus. So I wrote the driver from the reference manual: bit timing with bit-rate switching (500 kbit/s arbitration, 2 Mbit/s data), the message RAM layout, and the TX and RX FIFOs. It runs against my own Unity test suite.'],
+      ['Benchmarking','Comparing with ST\'s HAL fairly meant using the Cortex-M4\'s cycle counter, running every call 64 times at each payload length, and letting a Python script flash and collect 10 builds. Plotting cycles against payload length splits each call into a fixed cost and a cost per byte. My fixed cost was already the lowest. Sending, though, got 19 cycles slower for every byte I added, which pointed straight at the loop packing the payload one byte at a time.'],
+      ['Optimization','Moving the payload as 32-bit words dropped that to about 3 cycles per byte. I also added an optional receive interrupt that empties the chip\'s 3-slot hardware FIFO into a ring buffer in RAM, so a burst of frames survives a busy main loop instead of half of them being lost.']
+    ],
+    tags:['C','CAN FD','STM32G474','Interrupts','Ring buffer','Cycle counter','Unity','Python'] },
+  { id:'jig', f:['work','hardware'], who:'Kardium · co-op', when:'Sep 2026 – Apr 2027',
+    title:'Pneumatic Compression Jig',
+    blurb:'Control firmware and electronics for a pneumatic production jig at Kardium.',
+    body:[
+      ['Overview','The jig runs four air cylinders in order: clamp, locate, lock, then push the sheath 6 mm. It\'s part of production for an FDA-approved cardiac ablation catheter. The prototype ran on fixed timers. For the production version I\'m designing the control side from scratch.'],
+      ['Design','The system architecture, the state diagrams, the I/O map and the wiring. Position sensors on the cylinders let each step wait until the last one has actually finished instead of trusting a timer, and an optical sensor watches for the part.'],
+      ['Double-run protection','Someone pressing start twice would push 12 mm instead of 6 and ruin the part. The controller now refuses to run again until it sees the part removed, holds that through vibration with debouncing, and assumes the worst after a power cycle. Next step is building the jig and bringing the firmware up on it.'],
+      ['Other work','I also ship C# changes to manufacturing test software, like a command server that lets automated tests drive the ablation generator directly instead of clicking through its GUI, and I draw wiring diagrams in Altium for other production jigs.']
+    ],
+    tags:['State machines','PLC','24 V I/O','Sensors','Pneumatics','Altium','C#'] },
+  { id:'agrobot', f:['work','hardware'], who:'UBC AgroBot · team', when:'Sep 2025 – now',
+    title:'AgroBot Battery Monitoring',
+    blurb:'Battery voltage and current sensing for the robot\'s battery management system.',
+    body:[
+      ['Overview','Firmware in C++ on an STM32 samples the battery\'s voltage and current through the internal ADC. Those readings feed the state-of-charge and state-of-health estimates in the robot\'s battery management system.'],
+      ['Analog front end','A raw battery isn\'t something you plug into an ADC pin, so I designed the front end in Altium: a voltage divider, a Hall effect current sensor and a low-pass filter to clean the signal up before it\'s sampled.'],
+      ['Telemetry','Calibrated readings go out over UART and CAN so the robot\'s control and diagnostics systems can use them.']
+    ],
+    tags:['C++','STM32','ADC','Analog front end','UART','CAN'] },
+  { id:'arcade', f:['hardware'], who:'Kardium Hackathon · team', when:'Sep – Oct 2026',
+    title:'Wireless Arcade Console',
+    blurb:'A 1v1 fighting game on three Raspberry Pi Pico 2 Ws: two wireless controllers and a console.',
+    body:[
+      ['Overview','I own the firmware and hardware side, written in C with the Pico SDK. Everything is a Pico 2 W: one in each controller and one in the console.'],
+      ['Wireless link','The controllers talk over BLE using BTstack. Instead of handing the game raw button bits, inputs arrive as named game actions, so the people writing the game never think about pins.'],
+      ['Video','The console outputs 640x480 DVI straight from the RP2350\'s HSTX peripheral. A full-size framebuffer doesn\'t fit in 520 KB of RAM, so it draws into a double-buffered 320x240 one and scales it up.'],
+      ['Power','Each controller runs on two AA cells through a Schottky diode, so you can plug in USB to flash it without back-feeding the batteries.']
+    ],
+    tags:['C','Pico SDK','RP2350','BLE','DVI','Power design'] },
+  { id:'air', f:['rtos','hardware'], who:'Personal', when:'Jun 2026',
+    title:'Solder Bench Air Monitor',
+    blurb:'FreeRTOS air quality monitor for my soldering bench, built on an STM32 Nucleo.',
+    body:[
+      ['Overview','An STM32 Nucleo running FreeRTOS reads a BME680 gas and environment sensor over I2C and shows live readings on an SPI LCD.'],
+      ['Task design','Sampling the sensor, updating the display and raising an alert are separate tasks. Mutexes and semaphores guard the data they share, so the high-priority alert can cut in ahead of everything else without anything reading half-updated values.']
+    ],
+    tags:['C','FreeRTOS','Mutexes','Semaphores','I2C','SPI'] },
+  { id:'http', f:['rtos'], who:'Personal', when:'May 2026',
+    title:'Multithreaded HTTP Server',
+    blurb:'HTTP/1.1 server over TCP with a thread pool, LRU cache and thread-safe logging.',
+    body:[
+      ['Architecture','A pool of worker threads takes connections from a task queue guarded by a mutex, with condition variables waking workers when work arrives.'],
+      ['Requests and caching','It parses each request, serves the file with the right headers, and returns 404 when it should. An LRU cache built from a hash map and a doubly linked list keeps lookups, inserts and evictions O(1), so popular files skip the disk.'],
+      ['Logging','A thread-safe logger records the time, status code, response time and thread ID of every request.']
+    ],
+    tags:['C++','TCP sockets','Thread pool','Condition variables','LRU cache'] },
+  { id:'heap', f:['drivers'], who:'Personal', when:'Mar 2026',
+    title:'Memory Allocator & Heap Visualizer',
+    blurb:'Memory allocator in C with a Python tool that animates the heap as it runs.',
+    body:[
+      ['Allocator','It supports alloc, free and realloc. Blocks split when there\'s room to spare and merge with free neighbours on both sides, using header and footer metadata on each block.'],
+      ['Visualizer','A simulator replays allocation scripts and logs every block\'s offset, size and state. A Python and Matplotlib script turns that log into an animation, which makes the difference between first-fit, best-fit and next-fit obvious at different heap sizes.']
+    ],
+    tags:['C','Memory management','Python','Matplotlib'] },
+  { id:'scheduler', f:['drivers','rtos'], who:'Personal', when:'Feb 2026',
+    title:'Bare-Metal Scheduler & VGA Game',
+    blurb:'Time-sliced task scheduler in C on an FPGA, running a VGA Snake game.',
+    body:[
+      ['Scheduler','Written in C on an FPGA platform, it uses machine-timer interrupts to switch between UART, LED, VGA and game tasks so they all appear to run at once.'],
+      ['Graphics','A memory-mapped VGA engine draws pixels, text and shapes. On top of that runs a Snake-style game where you race a computer-controlled snake.'],
+      ['Control','Hardware interrupts and switches feed a state machine that starts, stops and switches tasks and changes game speed while everything keeps running.']
+    ],
+    tags:['C','Bare metal','Timer interrupts','Memory-mapped I/O','State machine'] }
+];
+var board = document.getElementById('board');
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+board.innerHTML = P.map(function(p, i){
+  var nums = p.nums ? '<div class="nums">' + p.nums.map(function(n){ return '<div><b>'+n[0]+'</b><span>'+esc(n[1])+'</span></div>'; }).join('') + '</div>' : '';
+  return '<button type="button" class="tile' + (p.wide ? ' wide' : '') + '" id="tile-' + p.id + '" data-i="' + i + '">' +
+    '<div class="top"><span class="who">' + esc(p.who) + '</span><span class="when">' + esc(p.when) + '</span></div>' +
+    '<h3>' + esc(p.title) + '</h3><p>' + esc(p.blurb) + '</p>' + nums +
+    '<span class="more" aria-hidden="true"></span></button>';
+}).join('');
+var fbtns = document.querySelectorAll('.filters button');
+fbtns.forEach(function(b){
+  b.addEventListener('click', function(){
+    var f = b.dataset.f;
+    fbtns.forEach(function(x){ x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+    P.forEach(function(p){ document.getElementById('tile-' + p.id).hidden = !(f === 'all' || p.f.indexOf(f) > -1); });
+  });
+});
+var dlg = document.getElementById('sheet'), cur = 0;
+function visible(){ return P.map(function(p,i){ return i; }).filter(function(i){ return !document.getElementById('tile-' + P[i].id).hidden; }); }
+function open(i){
+  cur = i; var p = P[i];
+  document.getElementById('sheet-who').textContent = p.who;
+  document.getElementById('sheet-title').textContent = p.title;
+  document.getElementById('sheet-when').textContent = p.when;
+  var html = '';
+  if (p.stats) html += '<div class="stats">' + p.stats.map(function(s){ return '<div><b>'+s[0]+'</b><span>'+esc(s[1])+'</span></div>'; }).join('') + '</div>';
+  p.body.forEach(function(b){ html += '<h4>' + esc(b[0]) + '</h4><p>' + esc(b[1]) + '</p>'; });
+  html += '<ul class="tags">' + p.tags.map(function(t){ return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>';
+  var body = document.getElementById('sheet-body'); body.innerHTML = html; body.scrollTop = 0;
+  var v = visible(), k = v.indexOf(i);
+  var prev = v[(k - 1 + v.length) % v.length], next = v[(k + 1) % v.length];
+  var pb = document.getElementById('sheet-prev'), nb = document.getElementById('sheet-next');
+  pb.textContent = '← ' + P[prev].title; pb.dataset.i = prev;
+  nb.textContent = P[next].title + ' →'; nb.dataset.i = next;
+  pb.hidden = nb.hidden = v.length < 2;
+  if (!dlg.open) { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); }
+  try { history.replaceState(null, '', '#' + p.id); } catch (e) {}
+}
+function close(){ if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); }
+board.addEventListener('click', function(e){ var t = e.target.closest('.tile'); if (t) open(+t.dataset.i); });
+document.getElementById('sheet-close').addEventListener('click', close);
+document.getElementById('sheet-prev').addEventListener('click', function(){ open(+this.dataset.i); });
+document.getElementById('sheet-next').addEventListener('click', function(){ open(+this.dataset.i); });
+dlg.addEventListener('click', function(e){ if (e.target === dlg) close(); });
+dlg.addEventListener('close', function(){
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+  var t = document.getElementById('tile-' + P[cur].id); if (t) t.focus();
+});
+function fromHash(){ var id = location.hash.slice(1); P.forEach(function(p,i){ if (p.id === id) open(i); }); }
+window.addEventListener('hashchange', fromHash); fromHash();
+document.getElementById('copy-email').addEventListener('click', function(){
+  var lbl = document.getElementById('copy-label');
+  function done(m){ lbl.textContent = m; setTimeout(function(){ lbl.textContent = 'Copy'; }, 1500); }
+  function fallback(){ var r = document.createRange(); r.selectNodeContents(document.getElementById('email')); var s = getSelection(); s.removeAllRanges(); s.addRange(r); done('Selected'); }
+  try { navigator.clipboard.writeText('maxnew@student.ubc.ca').then(function(){ done('Copied'); }, fallback); } catch (e) { fallback(); }
+});
+</script>
+</body></html>
