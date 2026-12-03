@@ -68,6 +68,10 @@ h2 { font-family: var(--f-serif); font-weight: 600; font-size: clamp(1.8rem, 4vw
 .shots img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; transition: transform .25s ease; }
 .shots a:hover img { transform: scale(1.04); }
 .shots figcaption { font-size: 0.8rem; color: var(--cream-dim); }
+.shot { margin: 0; display: grid; gap: 6px; }
+.shot a { display: block; border-radius: 8px; overflow: hidden; border: 1px solid var(--edge); background: #fff; }
+.shot img { display: block; width: 100%; height: auto; }
+.shot figcaption { font-size: 0.8rem; color: var(--cream-dim); }
 @media (max-width: 560px) { .shots { grid-template-columns: minmax(0, 1fr); } .shots img { aspect-ratio: 4 / 3; } }
 dialog { width: min(760px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); padding: 0; border: 1px solid var(--edge); border-radius: 16px; background: var(--surface); color: var(--cream); overflow: hidden; }
 dialog::backdrop { background: rgba(0, 0, 0, 0.72); backdrop-filter: blur(3px); }
@@ -147,17 +151,23 @@ footer { padding-block: 0 56px; color: var(--cream-dim); font-size: 0.86rem; dis
 </dialog>
 <script>
 var P = [
-  { id:'can-fd', wide:true, f:['drivers'], who:'Personal', when:'Oct 2026',
-    title:'CAN FD Driver',
+  { id:'can-fd', wide:true, f:['drivers'], who:'Personal', when:'Oct – Dec 2026',
+    title:'CAN FD Driver & HAL Benchmark',
     blurb:'Register-level CAN FD driver for the STM32G474, written without ST\'s HAL and benchmarked against it on hardware.',
-    nums:[['4.3x','faster 64-byte send'],['6/6','frames kept in a burst'],['0','data errors']],
-    stats:[['4.3x','faster 64-byte send (1,326 to 307 cycles)'],['2.5x','faster 64-byte receive'],['6 / 6','frames kept in a burst; polling drivers keep 3'],['4x','faster from interrupt to data in memory than HAL']],
+    nums:[['1.74x','faster 64-byte send than HAL'],['4.41x','faster 64-byte receive than HAL'],['0','data errors']],
+    stats:[['1.74x','faster 64-byte send than HAL (298 vs 519 cycles)'],['4.41x','faster 64-byte receive than HAL (286 vs 1,261 cycles)'],['4.5x / 2.7x','faster 64-byte send / receive after switching to word copies'],['9 / 9','Unity tests passing on the board']],
     body:[
-      ['Overview','I wanted to know exactly what happens between calling send and a frame showing up on the bus. So I wrote the driver from the reference manual: bit timing with bit-rate switching (500 kbit/s arbitration, 2 Mbit/s data), the message RAM layout, and the TX and RX FIFOs. It runs against my own Unity test suite.'],
-      ['Benchmarking','Comparing with ST\'s HAL fairly meant using the Cortex-M4\'s cycle counter, running every call 64 times at each payload length, and letting a Python script flash and collect 10 builds. Plotting cycles against payload length splits each call into a fixed cost and a cost per byte. My fixed cost was already the lowest. Sending, though, got 19 cycles slower for every byte I added, which pointed straight at the loop packing the payload one byte at a time.'],
-      ['Optimization','Moving the payload as 32-bit words dropped that to about 3 cycles per byte. I also added an optional receive interrupt that empties the chip\'s 3-slot hardware FIFO into a ring buffer in RAM, so a burst of frames survives a busy main loop instead of half of them being lost.']
+      ['Overview','I wanted to know exactly what happens between calling send and a frame showing up on the bus. So I wrote the driver from the reference manual: bit timing with bit-rate switching (500 kbit/s arbitration, 2 Mbit/s data), the message RAM layout, and the TX and RX FIFOs. It\'s verified by a Unity test suite running on the Nucleo and pytest hardware-in-the-loop tests.',
+        [['img/canfd/unity-tests.png','PlatformIO test output: 9 of 9 Unity test cases for the FDCAN driver passing on the nucleo_g474re board','All 9 Unity tests passing on the Nucleo-G474RE']]],
+      ['Finding a 3x clock error','Before I could trust any timing, the debug UART was printing garbage. On a logic analyzer every byte came back as a frame error. Measuring one bit gave 2.878 µs, which is 347,460 bit/s: almost exactly 3x the 115,200 I asked for. That pointed to a clock calculation running 3x faster than the code assumed. After fixing the clock setup, the same measurement read 8.625 µs per bit, right on 115,200 baud, and the analyzer decoded clean bytes.',
+        [['img/canfd/uart-before-clock-fix.png','Logic analyzer capture before the fix: bits only about 2.9 microseconds wide and every UART byte flagged as a frame error','Before: 2.878 µs bits, every byte a frame error'],
+         ['img/canfd/uart-after-clock-fix.png','Logic analyzer capture after the fix: start bit, 8 data bits and stop bit decoded cleanly as the character U','After: 8.625 µs bits, clean decode']]],
+      ['Benchmarking','Comparing with ST\'s HAL fairly meant using the Cortex-M4\'s DWT cycle counter, subtracting the timer\'s own overhead, and running every call at each payload length. Plotting cycles against payload length splits each call into a fixed cost and a cost per byte. My fixed cost was already the lowest. Sending, though, got 19 cycles slower for every byte I added, which pointed straight at the loop packing the payload one byte at a time.'],
+      ['Optimization','Moving the payload as 32-bit words dropped that to about 3 cycles per byte, making 64-byte sends 4.5x faster and receives 2.7x faster than my first version. The final driver beats HAL on every case, with zero errors: 1.17x on an 8-byte send, 1.74x on 64 bytes, 2.78x on an 8-byte receive and 4.41x on 64 bytes.',
+        [['img/canfd/benchmark-vs-hal.png','Serial output of the benchmark: HAL send 64 bytes 519 cycles, receive 1261 cycles; my send 298 cycles (1.74x faster) and receive 286 cycles (4.41x faster), all with zero errors','Benchmark output from the board']]],
+      ['Interrupt-driven receive','An optional receive interrupt drains the chip\'s 3-frame hardware FIFO into a lock-free ring buffer in RAM, sized at compile time. A burst of frames survives a busy main loop, so the application can go longer between reads without losing frames.']
     ],
-    tags:['C','CAN FD','STM32G474','Interrupts','Ring buffer','Cycle counter','Unity','Python'] },
+    tags:['C','CAN FD','STM32G474','Interrupts','Lock-free ring buffer','DWT cycle counter','Logic analyzer','Unity','pytest'] },
   { id:'jig', f:['work','hardware'], who:'Kardium · co-op', when:'Sep 2026 – Apr 2027',
     title:'Pneumatic Compression Jig',
     blurb:'Control firmware and electronics for a pneumatic production jig at Kardium.',
@@ -257,7 +267,10 @@ function open(i){
   var html = '';
   if (p.photos) html += '<div class="shots">' + p.photos.map(function(s){ return '<figure><a href="' + s[0] + '" target="_blank" rel="noopener"><img src="' + s[0] + '" alt="' + esc(s[1]).replace(/"/g,'&quot;') + '"></a><figcaption>' + esc(s[2]) + '</figcaption></figure>'; }).join('') + '</div>';
   if (p.stats) html +='<div class="stats">' + p.stats.map(function(s){ return '<div><b>'+s[0]+'</b><span>'+esc(s[1])+'</span></div>'; }).join('') + '</div>';
-  p.body.forEach(function(b){ html += '<h4>' + esc(b[0]) + '</h4><p>' + esc(b[1]) + '</p>'; });
+  p.body.forEach(function(b){
+    html += '<h4>' + esc(b[0]) + '</h4><p>' + esc(b[1]) + '</p>';
+    if (b[2]) html += b[2].map(function(s){ return '<figure class="shot"><a href="' + s[0] + '" target="_blank" rel="noopener"><img src="' + s[0] + '" alt="' + esc(s[1]).replace(/"/g,'&quot;') + '" loading="lazy"></a><figcaption>' + esc(s[2]) + '</figcaption></figure>'; }).join('');
+  });
   html += '<ul class="tags">' + p.tags.map(function(t){ return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>';
   var body = document.getElementById('sheet-body'); body.innerHTML = html; body.scrollTop = 0;
   var v = visible(), k = v.indexOf(i);
