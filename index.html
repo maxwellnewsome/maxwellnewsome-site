@@ -61,6 +61,14 @@ h2 { font-family: var(--f-serif); font-weight: 600; font-size: clamp(1.8rem, 4vw
 .tile .nums div { display: grid; }
 .tile .nums b { font-family: var(--f-serif); font-weight: 500; font-size: 1.7rem; line-height: 1.1; color: var(--cream); font-variant-numeric: tabular-nums; }
 .tile .nums span { font-size: 0.78rem; color: var(--cream-dim); }
+.tile .cover { display: block; width: calc(100% + 24px); margin: -12px -12px 6px; aspect-ratio: 16 / 9; object-fit: cover; object-position: 50% 40%; border-radius: 8px; }
+.shots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.shots figure { margin: 0; display: grid; gap: 6px; }
+.shots a { display: block; border-radius: 10px; overflow: hidden; }
+.shots img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; transition: transform .25s ease; }
+.shots a:hover img { transform: scale(1.04); }
+.shots figcaption { font-size: 0.8rem; color: var(--cream-dim); }
+@media (max-width: 560px) { .shots { grid-template-columns: minmax(0, 1fr); } .shots img { aspect-ratio: 4 / 3; } }
 dialog { width: min(760px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); padding: 0; border: 1px solid var(--edge); border-radius: 16px; background: var(--surface); color: var(--cream); overflow: hidden; }
 dialog::backdrop { background: rgba(0, 0, 0, 0.72); backdrop-filter: blur(3px); }
 .sheet { display: flex; flex-direction: column; max-height: calc(100dvh - 48px); }
@@ -169,16 +177,23 @@ var P = [
       ['Telemetry','Calibrated readings go out over UART and CAN so the robot\'s control and diagnostics systems can use them.']
     ],
     tags:['C++','STM32','ADC','Analog front end','UART','CAN'] },
-  { id:'arcade', f:['hardware'], who:'Kardium Hackathon · team', when:'Sep – Oct 2026',
+  { id:'arcade', f:['hardware','rtos'], who:'Kardium Hackathon · team', when:'Oct – Nov 2026',
     title:'Wireless Arcade Console',
-    blurb:'A 1v1 fighting game on three Raspberry Pi Pico 2 Ws: two wireless controllers and a console.',
+    blurb:'A team-built 1v1 fighting game on three Raspberry Pi Pico 2 Ws: two battery-powered BLE controllers and a DVI console.',
+    cover:['img/arcade/title-screen.webp','The Kardium Arcade title screen on a monitor'],
+    photos:[
+      ['img/arcade/controllers.png','Two handheld controllers, one yellow and one black, each with four direction buttons, a centre button and a red action button','The two BLE controllers'],
+      ['img/arcade/console-board.webp','Console perfboard with a Raspberry Pi Pico 2 W, five piezo buzzers and a DVI breakout, powered from a battery pack','Console board'],
+      ['img/arcade/title-screen.webp','Monitor showing the Kardium Arcade title screen with four pixel-art fighters while both players search for controllers','Title screen over DVI']
+    ],
     body:[
-      ['Overview','I own the firmware and hardware side, written in C with the Pico SDK. Everything is a Pico 2 W: one in each controller and one in the console.'],
-      ['Wireless link','The controllers talk over BLE using BTstack. Instead of handing the game raw button bits, inputs arrive as named game actions, so the people writing the game never think about pins.'],
-      ['Video','The console outputs 640x480 DVI straight from the RP2350\'s HSTX peripheral. A full-size framebuffer doesn\'t fit in 520 KB of RAM, so it draws into a double-buffered 320x240 one and scales it up.'],
+      ['Overview','I owned the firmware and hardware for a 1v1 fighting game our team built at the Kardium Hackathon, written in C with the Pico SDK. Everything is a Pico 2 W: one in each battery-powered controller and one in the console.'],
+      ['Wireless link','The controllers talk to the console over BLE using BTstack. Instead of handing the game raw button bits, inputs arrive as named action events, so the people writing the game never think about pins.'],
+      ['Two cores, two framebuffers','BLE input runs on one core and the game logic on the other. Each frame is drawn into one framebuffer while HSTX DMA streams the other out to the display, and the two swap at the end of the frame so the screen never tears.'],
+      ['Fitting in 520 KB','Both framebuffers are 320x240, scaled 2x to 640x480 DVI. That size is what lets two of them fit in the RP2350\'s 520 KB of SRAM alongside the BLE stack.'],
       ['Power','Each controller runs on two AA cells through a Schottky diode, so you can plug in USB to flash it without back-feeding the batteries.']
     ],
-    tags:['C','Pico SDK','RP2350','BLE','DVI','Power design'] },
+    tags:['C','Pico SDK','RP2350','BLE','BTstack','Dual core','DMA','DVI'] },
   { id:'air', f:['rtos','hardware'], who:'Personal', when:'Jun 2026',
     title:'Solder Bench Air Monitor',
     blurb:'FreeRTOS air quality monitor for my soldering bench, built on an STM32 Nucleo.',
@@ -218,7 +233,8 @@ var board = document.getElementById('board');
 function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
 board.innerHTML = P.map(function(p, i){
   var nums = p.nums ? '<div class="nums">' + p.nums.map(function(n){ return '<div><b>'+n[0]+'</b><span>'+esc(n[1])+'</span></div>'; }).join('') + '</div>' : '';
-  return '<button type="button" class="tile' + (p.wide ? ' wide' : '') + '" id="tile-' + p.id + '" data-i="' + i + '">' +
+  var cover = p.cover ? '<img class="cover" src="' + p.cover[0] + '" alt="' + esc(p.cover[1]).replace(/"/g,'&quot;') + '" loading="lazy">' : '';
+  return '<button type="button" class="tile' + (p.wide ? ' wide' : '') + '" id="tile-' + p.id + '" data-i="' + i + '">' + cover +
     '<div class="top"><span class="who">' + esc(p.who) + '</span><span class="when">' + esc(p.when) + '</span></div>' +
     '<h3>' + esc(p.title) + '</h3><p>' + esc(p.blurb) + '</p>' + nums +
     '<span class="more" aria-hidden="true"></span></button>';
@@ -239,7 +255,8 @@ function open(i){
   document.getElementById('sheet-title').textContent = p.title;
   document.getElementById('sheet-when').textContent = p.when;
   var html = '';
-  if (p.stats) html += '<div class="stats">' + p.stats.map(function(s){ return '<div><b>'+s[0]+'</b><span>'+esc(s[1])+'</span></div>'; }).join('') + '</div>';
+  if (p.photos) html += '<div class="shots">' + p.photos.map(function(s){ return '<figure><a href="' + s[0] + '" target="_blank" rel="noopener"><img src="' + s[0] + '" alt="' + esc(s[1]).replace(/"/g,'&quot;') + '"></a><figcaption>' + esc(s[2]) + '</figcaption></figure>'; }).join('') + '</div>';
+  if (p.stats) html +='<div class="stats">' + p.stats.map(function(s){ return '<div><b>'+s[0]+'</b><span>'+esc(s[1])+'</span></div>'; }).join('') + '</div>';
   p.body.forEach(function(b){ html += '<h4>' + esc(b[0]) + '</h4><p>' + esc(b[1]) + '</p>'; });
   html += '<ul class="tags">' + p.tags.map(function(t){ return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>';
   var body = document.getElementById('sheet-body'); body.innerHTML = html; body.scrollTop = 0;
